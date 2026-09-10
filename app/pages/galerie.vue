@@ -30,7 +30,7 @@
       <div v-else class="grid-gallery">
         <div v-for="image in filteredImages" :key="image.url" class="grid-item relative" @click="openModal($event, image.url)">
           <img
-            :src="gridSrc(image.url)"
+            :src="image.url"
             alt="gal"
             loading="lazy"
             decoding="async"
@@ -49,12 +49,7 @@
       </div>
     </div>
 
-    <div
-      v-if="selectedImage"
-      ref="modalPanel"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-white"
-      @click="closeModal"
-    >
+    <div v-if="selectedImage" ref="modalPanel" class="fixed inset-0 z-50 flex items-center justify-center bg-white" @click="closeModal">
       <button
         class="absolute right-5 top-5 z-10 flex size-11 items-center justify-center rounded-full bg-black/5 text-black/60 transition hover:bg-black/10 hover:text-black"
         aria-label="Fermer"
@@ -190,7 +185,7 @@ const fetchNextPage = async (): Promise<void> => {
   isInitialLoading.value = false;
 };
 
-const filteredImages: ComputedRef<ImageItem[]> = computed(() => images.value);
+const filteredImages: ComputedRef<ImageItem[]> = computed(() => images.value.filter((image) => image.type === typeSelected.value));
 
 const selectedImage: Ref<string | null> = ref<string | null>(null);
 const selectedThumb: Ref<string> = ref<string>('');
@@ -206,11 +201,7 @@ const openModal = async (_event: MouseEvent, imageUrl: string): Promise<void> =>
   await nextTick();
   if (!modalPanel.value) return;
 
-  gsap.fromTo(
-    modalPanel.value,
-    { yPercent: 100 },
-    { yPercent: 0, duration: 0.6, ease: 'power3.out' }
-  );
+  gsap.fromTo(modalPanel.value, { yPercent: 100 }, { yPercent: 0, duration: 0.6, ease: 'power3.out' });
 };
 
 const closeModal = (): void => {

@@ -2,7 +2,8 @@
   <div class="bg-white">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-10 px-6 py-12 md:flex-row md:gap-16 md:py-20">
       <div class="w-full md:w-1/2">
-        <img :src="aboutImg" alt="Dylan Morel" class="aspect-[1/1] w-full rounded-lg object-cover" draggable="false" />
+        <img v-if="aboutImg" :src="aboutImg" alt="Dylan Morel" class="aspect-[1/1] w-full rounded-lg object-cover" draggable="false" />
+        <div v-else class="aspect-[1/1] w-full rounded-lg bg-gray-200" :class="{ 'animate-pulse': isLoading }" />
       </div>
 
       <div class="w-full md:w-1/2">
@@ -35,8 +36,8 @@
 </template>
 
 <script setup lang="ts">
-const { images: aboutImages } = usePublicFolderImages('about');
-const aboutImg = computed(() => aboutImages.value[0] ?? '/img/about/about.webp');
+const { images: aboutImages, isLoading } = usePublicFolderImages('about');
+const aboutImg = computed(() => aboutImages.value[0]);
 
 definePageMeta({
   layout: 'navbar'

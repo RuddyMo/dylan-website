@@ -24,7 +24,7 @@ export type Project = {
   photos: ProjectPhoto[];
 };
 
-type StorageEntry = { name: string; id: string | null };
+type StorageEntry = { name: string; id: string | null; updated_at?: string | null };
 
 export const categoryFolder = (category: string): string => `gallerie/${category}`;
 
@@ -88,13 +88,13 @@ export const useProjects = () => {
 
     const files = entries
       .filter((entry) => entry.id !== null && IMAGE_EXT.test(entry.name))
-      .map((entry) => ({ name: entry.name }))
+      .map((entry) => ({ name: entry.name, updatedAt: entry.updated_at }))
       .sort((a, b) => naturalCompare(a.name, b.name));
 
-    const photos = applyOrder(files, order).map(({ name }) => ({
+    const photos = applyOrder(files, order).map(({ name, updatedAt }) => ({
       name,
       path: `${path}/${name}`,
-      url: publicUrl(`${path}/${name}`)
+      url: versionedUrl(publicUrl(`${path}/${name}`), updatedAt)
     }));
 
     return { folder, path, meta, info: buildProjectInfo(folder, meta), photos };

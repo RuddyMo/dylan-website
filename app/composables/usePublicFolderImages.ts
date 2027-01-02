@@ -25,7 +25,7 @@ export const usePublicFolderImages = (folder: string) => {
       .filter((file) => !!file.name && !file.name.startsWith('.') && file.name.toLowerCase().endsWith('.webp'))
       .map((file) => {
         const { data: publicData } = $supabase.storage.from('Photos').getPublicUrl(`${folder}/${file.name}`);
-        return publicData.publicUrl;
+        return versionedUrl(publicData.publicUrl, file.updated_at);
       });
 
     isLoading.value = false;

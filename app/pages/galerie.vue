@@ -35,6 +35,8 @@
           role="button"
           tabindex="0"
           :aria-label="project.info.title"
+          @pointerenter="warmProject(project)"
+          @touchstart.passive="warmProject(project)"
           @click="openProject(project, $event)"
           @keydown.enter="openProject(project, $event)"
         >
@@ -80,15 +82,14 @@ import { ref, computed, onMounted, onUnmounted, nextTick, watch, type Ref } from
 import gsap from 'gsap';
 import type { ButtonItem, GalleryType } from '~/types/IGalerieImage';
 import { useProjects, type Project } from '~/composables/useProjects';
+import { parseFolderName } from '~/utils/projectInfo';
 
 definePageMeta({
   layout: 'navbar'
 });
 
-const img = useImage();
 const { listProjectFolders, loadProject } = useProjects();
-
-const gridSrc = (url: string): string => img(url, { width: 600, quality: 70, format: 'webp' });
+const { gridSrc, previewSrc, preload } = useProjectImages();
 const coverUrl = (project: Project): string => project.photos[0]?.url ?? '';
 
 const buttons: ButtonItem[] = [
@@ -104,6 +105,24 @@ const currentLabel = computed(() => buttons.find((button) => button.type === typ
 const projects: Ref<Project[]> = ref<Project[]>([]);
 let folders: string[] = [];
 let loadToken = 0;
+
+/** Pays mis en avant en tête de galerie, dans un ordre mélangé à chaque visite. */
+const FEATURED_COUNTRIES = new Set(['Italie', 'Espagne', 'Suisse']);
+
+const shuffle = <T,>(items: T[]): T[] => {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j] as T, result[i] as T];
+  }
+  return result;
+};
+
+/** Projets des pays mis en avant d'abord (mélangés), puis les autres dans l'ordre de l'admin. */
+const featuredFirst = (list: string[]): string[] => {
+  const isFeatured = (folder: string): boolean => FEATURED_COUNTRIES.has(parseFolderName(folder).country ?? '');
+  return [...shuffle(list.filter(isFeatured)), ...list.filter((folder) => !isFeatured(folder))];
+};
 
 const pageSize = 12;
 const offset = ref(0);
@@ -184,7 +203,7 @@ const loadCategory = async (): Promise<void> => {
 
   const result = await listProjectFolders(typeSelected.value);
   if (token !== loadToken) return;
-  folders = result.folders;
+  folders = featuredFirst(result.folders);
 
   await fetchNextPage();
   await setupObserver();
@@ -194,8 +213,17 @@ const loadCategory = async (): Promise<void> => {
 const activeProject: Ref<Project | null> = ref(null);
 const originImage: Ref<HTMLImageElement | null> = ref(null);
 
+/** Précharge les premières grandes photos dès le survol : l'ouverture est alors instantanée. */
+const warmed = new Set<string>();
+const warmProject = (project: Project): void => {
+  if (warmed.has(project.path)) return;
+  warmed.add(project.path);
+  project.photos.slice(0, 2).forEach((photo) => void preload(previewSrc(photo.url)));
+};
+
 const openProject = (project: Project, event: Event): void => {
   if (activeProject.value) return;
+  warmProject(project);
   originImage.value = (event.currentTarget as HTMLElement).querySelector('img');
   activeProject.value = project;
 };

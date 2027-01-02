@@ -89,7 +89,7 @@ const fetchImages = async (): Promise<void> => {
     .map((file) => {
       const { data: publicData } = $supabase.storage.from('Photos').getPublicUrl(`accueil/${file.name}`);
 
-      return { url: publicData.publicUrl, name: file.name };
+      return { url: versionedUrl(publicData.publicUrl, file.updated_at), name: file.name };
     });
 
   const order = await fetchOrder('accueil');

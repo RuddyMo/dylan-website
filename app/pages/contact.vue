@@ -1,7 +1,8 @@
 <template>
   <div class="hidden lg:flex w-full h-[calc(100dvh-76px)] overflow-hidden">
     <div class="w-1/2 relative">
-      <img :src="contactImage" class="w-full h-full" alt="Contact" />
+      <img v-if="contactImage" :src="contactImage" class="w-full h-full object-cover" alt="Contact" />
+      <div v-else class="w-full h-full bg-gray-200" :class="{ 'animate-pulse': isLoading }" />
       <div class="absolute inset-0 bg-black/20" />
     </div>
 
@@ -93,7 +94,8 @@
 
   <div class="lg:hidden h-[calc(100dvh-76px)] overflow-y-auto bg-white">
     <div class="relative h-48 overflow-hidden">
-      <img :src="contactImage" class="w-full h-full object-cover grayscale" alt="Contact" />
+      <img v-if="contactImage" :src="contactImage" class="w-full h-full object-cover grayscale" alt="Contact" />
+      <div v-else class="w-full h-full bg-gray-300" :class="{ 'animate-pulse': isLoading }" />
       <div class="absolute inset-0 bg-black/40" />
       <div class="absolute inset-0 flex items-center justify-center">
         <div class="text-center text-white">
@@ -194,8 +196,8 @@ definePageMeta({
   layout: 'navbar'
 });
 
-const { images } = usePublicFolderImages('contact');
-const contactImage = computed(() => images.value[0] ?? '/img/contact/contact.webp');
+const { images, isLoading } = usePublicFolderImages('contact');
+const contactImage = computed(() => images.value[0]);
 
 const form = reactive({
   name: '',

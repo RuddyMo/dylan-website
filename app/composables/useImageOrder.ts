@@ -36,7 +36,7 @@ export const useImageOrder = () => {
     return [...items].sort((a, b) => {
       const rankA = rank.get(a.name) ?? Number.MAX_SAFE_INTEGER;
       const rankB = rank.get(b.name) ?? Number.MAX_SAFE_INTEGER;
-      return rankA === rankB ? a.name.localeCompare(b.name) : rankA - rankB;
+      return rankA === rankB ? naturalCompare(a.name, b.name) : rankA - rankB;
     });
   };
 

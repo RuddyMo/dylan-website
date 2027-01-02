@@ -62,7 +62,7 @@
           <UiDivider />
           <div class="flex items-center gap-3 p-6">
             <div class="flex items-center gap-3">
-              <UiAvatar :src="user.avatar" class="size-9" />
+              <UiAvatar :src="aboutImages[0]" fallback="DM" class="size-9" />
               <div>
                 <p class="text-sm font-semibold">{{ user.username }}</p>
                 <p class="text-xs text-muted-foreground">{{ user.email }}</p>
@@ -112,8 +112,9 @@ const logout = async () => {
   await navigateTo('/login');
 };
 
+const { images: aboutImages } = usePublicFolderImages('about');
+
 const user = {
-  avatar: '/img/about/about.webp',
   username: 'Dylan Morel',
   email: 'moreldylan966@gmail.com'
 };

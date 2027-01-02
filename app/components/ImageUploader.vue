@@ -257,6 +257,8 @@
 
   onBeforeUnmount(revokePreviews);
 
+  defineExpose({ open: () => (isOpen.value = true) });
+
   const dropAreaContainer: MotionProps["variants"] = {
     hidden: { opacity: 0, y: 10 },
     visible: {

@@ -175,8 +175,11 @@
     return new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' });
   };
 
-  const listFolder = async (folder: string) => {
-    const files: Array<{ name?: string; created_at?: string; updated_at?: string; metadata?: { size?: number } }> = [];
+  type StorageFile = { name?: string; id?: string | null; created_at?: string; updated_at?: string; metadata?: { size?: number } };
+
+  /** Liste les .webp d'un dossier et de ses sous-dossiers (projets de la galerie). */
+  const listFolder = async (folder: string, depth = 1): Promise<StorageFile[]> => {
+    const files: StorageFile[] = [];
     let offset = 0;
 
     while (true) {
@@ -191,9 +194,13 @@
       offset += 100;
     }
 
-    return files.filter(
-      (file) => !!file.name && !file.name.startsWith('.') && file.name.toLowerCase().endsWith('.webp')
-    );
+    const subfolders = depth > 0 ? files.filter((file) => file.id === null && !!file.name && !file.name.startsWith('.')) : [];
+    const nested = await Promise.all(subfolders.map((sub) => listFolder(`${folder}/${sub.name}`, depth - 1)));
+
+    return [
+      ...files.filter((file) => !!file.name && !file.name.startsWith('.') && file.name.toLowerCase().endsWith('.webp')),
+      ...nested.flat()
+    ];
   };
 
   onMounted(async () => {

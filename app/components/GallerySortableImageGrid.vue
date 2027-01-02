@@ -14,8 +14,14 @@
       <span class="absolute left-2 top-2 z-10 inline-flex size-6 items-center justify-center rounded-full bg-gray-900/80 text-xs font-semibold text-white">
         {{ index + 1 }}
       </span>
+      <span
+        v-if="showCover && index === 0"
+        class="absolute right-2 top-2 z-10 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-gray-900 shadow-sm"
+      >
+        Couverture
+      </span>
 
-      <img :src="thumb(image.url)" :alt="image.name" loading="lazy" draggable="false" class="aspect-square w-full object-cover" />
+      <img :src="thumb(image.url)" :alt="image.name" loading="lazy" draggable="false" class="aspect-square w-full object-cover" >
 
       <div class="flex items-center justify-between gap-1 px-2 py-1.5">
         <span class="truncate text-xs font-medium text-gray-700" :title="image.name">{{ image.name }}</span>
@@ -48,7 +54,7 @@
 import { ref, watch } from 'vue';
 import type { ImageItem } from '~/composables/useStorageImages';
 
-const props = defineProps<{ items: ImageItem[] }>();
+const props = defineProps<{ items: ImageItem[]; showCover?: boolean }>();
 
 const emit = defineEmits<{
   reorder: [images: ImageItem[]];
